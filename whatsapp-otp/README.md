@@ -1,6 +1,6 @@
 # WhatsApp OTP — exemplos de integração
 
-Envia um código de verificação pelo **canal oficial do WhatsApp** e confere o que o usuário digitou. A conta pode usar o seu próprio número de WhatsApp Business ou o número da getByte. Mesmo contrato do SMS OTP: um endpoint manda, o outro valida.
+Envia um código de verificação pelo **canal oficial do WhatsApp** e confere o que o usuário digitou. Mesmo contrato do SMS OTP: um endpoint manda, o outro valida.
 
 - **Enviar:** `POST https://gateway.getbyte.co/api/v1/whatsapp-otp/otp/send`
 - **Verificar:** `POST https://gateway.getbyte.co/api/v1/whatsapp-otp/otp/verify`
@@ -39,8 +39,8 @@ Envia um código de verificação pelo **canal oficial do WhatsApp** e confere o
 | HTTP | O que significa | O que fazer |
 |---|---|---|
 | 422 | Validação ou configuração da conta: número inválido, credenciais do WhatsApp não configuradas, modelo de mensagem não aprovado no idioma pedido, código errado. Corpo `{"error":true,"message":"…"}`. | Mostre a mensagem: ela diz o que corrigir. **Nos serviços de OTP a validação é 422**, não o 400 com `errors.fields` das consultas de placa e CPF. |
-| 429 | Reenvio antes da espera mínima (`retry_after` no corpo e header `Retry-After`). Com o número da getByte, também `shared_sender_daily_limit` (teto diário da conta). **Não é cobrado.** | Espere o tempo indicado. |
-| 503 | Indisponível agora (com o número da getByte, `shared_sender_unavailable`). **Não é cobrado.** | Espere o `Retry-After` e repita com o **mesmo** número. |
+| 429 | Reenvio antes da espera mínima (`retry_after` no corpo e header `Retry-After`). **Não é cobrado.** | Espere o tempo indicado. |
+| 503 | Indisponível agora. **Não é cobrado.** | Espere o `Retry-After` e repita com o **mesmo** número. |
 | 404 | (no `/verify`) token não encontrado. | Peça um novo código. |
 | 401 | Chave ausente, inválida ou de outro tipo de conta. | Confira `GETBYTE_API_KEY`. |
 
