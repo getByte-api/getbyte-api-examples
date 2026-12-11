@@ -80,7 +80,7 @@ if (ehPrincipal) {
   }
   if (!cpfValido(CPF)) {
     console.error(
-      "CPF inválido: os dígitos verificadores não conferem. " +
+      "CPF inválido: dígito verificador errado ou todos os dígitos iguais. " +
         "Corrija o número (11 dígitos, sem sequência repetida) antes de consultar. " +
         "A API não foi chamada.",
     );

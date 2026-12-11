@@ -105,7 +105,7 @@ if ($script !== '' && realpath($script) === realpath(__FILE__)) {
         exit(1);
     }
     if (!cpf_valido($cpf)) {
-        fwrite(STDERR, "CPF inválido: os dígitos verificadores não conferem. Corrija o número (11 dígitos, sem sequência repetida) antes de consultar. A API não foi chamada.\n");
+        fwrite(STDERR, "CPF inválido: dígito verificador errado ou todos os dígitos iguais. Corrija o número (11 dígitos, sem sequência repetida) antes de consultar. A API não foi chamada.\n");
         exit(1);
     }
 

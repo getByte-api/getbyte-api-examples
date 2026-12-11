@@ -73,7 +73,7 @@ if __name__ == "__main__":
         sys.exit("Defina a variável de ambiente CPF (ex.: CPF=<cpf_do_titular>).")
     if not cpf_valido(CPF):
         sys.exit(
-            "CPF inválido: os dígitos verificadores não conferem. "
+            "CPF inválido: dígito verificador errado ou todos os dígitos iguais. "
             "Corrija o número (11 dígitos, sem sequência repetida) antes de consultar. "
             "A API não foi chamada."
         )
