@@ -2,18 +2,31 @@
 // Página da API: https://getbyte.co/apis/consulta-cpf
 // Uso: GETBYTE_API_KEY=sua_chave CPF=<cpf_do_titular> node node.mjs
 
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 const BASE_URL = "https://gateway.getbyte.co/api/v1";
 const API_KEY = process.env.GETBYTE_API_KEY;
-if (!API_KEY) {
-  console.error("Defina GETBYTE_API_KEY com a chave da sua conta. Crie a conta em https://getbyte.co/cadastro");
-  process.exit(1);
-}
 
 // CPF de exemplo: informe um CPF pelo qual você tenha base legal para consultar.
 const CPF = process.env.CPF;
-if (!CPF) {
-  console.error("Defina a variável de ambiente CPF (ex.: CPF=<cpf_do_titular>).");
-  process.exit(1);
+
+export function cpfValido(cpf) {
+  const digitos = String(cpf).replace(/\D/g, "");
+  if (digitos.length !== 11 || /^(\d)\1{10}$/.test(digitos)) return false;
+
+  const dv = (base) => {
+    let soma = 0;
+    let peso = base.length + 1;
+    for (const digito of base) {
+      soma += Number(digito) * peso;
+      peso -= 1;
+    }
+    const resto = soma % 11;
+    return resto < 2 ? "0" : String(11 - resto);
+  };
+
+  return dv(digitos.slice(0, 9)) === digitos[9] && dv(digitos.slice(0, 10)) === digitos[10];
 }
 
 async function consultar(corpo, tentativas = 3) {
@@ -53,10 +66,32 @@ async function consultar(corpo, tentativas = 3) {
   }
 }
 
-try {
-  const dados = await consultar({ cpf: CPF });
-  console.log(dados === null ? "Sem resultado (veja o comentário do 404/503)." : JSON.stringify(dados, null, 2));
-} catch (erro) {
-  console.error(erro.message);
-  process.exit(1);
+const ehPrincipal =
+  Boolean(process.argv[1]) && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (ehPrincipal) {
+  if (!API_KEY) {
+    console.error("Defina GETBYTE_API_KEY com a chave da sua conta. Crie a conta em https://getbyte.co/cadastro");
+    process.exit(1);
+  }
+  if (!CPF) {
+    console.error("Defina a variável de ambiente CPF (ex.: CPF=<cpf_do_titular>).");
+    process.exit(1);
+  }
+  if (!cpfValido(CPF)) {
+    console.error(
+      "CPF inválido: os dígitos verificadores não conferem. " +
+        "Corrija o número (11 dígitos, sem sequência repetida) antes de consultar. " +
+        "A API não foi chamada.",
+    );
+    process.exit(1);
+  }
+
+  try {
+    const dados = await consultar({ cpf: CPF });
+    console.log(dados === null ? "Sem resultado (veja o comentário do 404/503)." : JSON.stringify(dados, null, 2));
+  } catch (erro) {
+    console.error(erro.message);
+    process.exit(1);
+  }
 }

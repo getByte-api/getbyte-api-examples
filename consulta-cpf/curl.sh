@@ -6,6 +6,9 @@ set -euo pipefail
 : "${GETBYTE_API_KEY:?Defina GETBYTE_API_KEY com a chave da sua conta (https://getbyte.co/cadastro)}"
 : "${CPF:?Defina CPF com um CPF pelo qual você tenha base legal para consultar}"
 
+# Valide o dígito verificador (módulo 11) antes de consultar: a API não confere o DV,
+# e um CPF digitado errado gasta uma consulta. Python, Node.js e PHP nesta pasta já fazem isso.
+
 # -i mostra os cabeçalhos da resposta (é lá que vem o Retry-After).
 curl -sS -i --max-time 60 -X POST "https://gateway.getbyte.co/api/v1/cpf/basico" \
   -H "Authorization: Bearer ${GETBYTE_API_KEY}" \

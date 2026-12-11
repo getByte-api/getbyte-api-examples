@@ -43,7 +43,26 @@ Dados cadastrais básicos de um CPF: nome, data de nascimento e idade.
 - Os dígitos verificadores **não** são conferidos antes da consulta: valide o DV do seu lado antes de gastar.
 - `data_nascimento` é texto dd/mm/aaaa e `idade` é texto com a unidade ("41 anos").
 - Não traz nome da mãe. Essa é outra API (veja https://getbyte.co/apis).
+- Situação cadastral na Receita: não vem nesta consulta; a API de CPF por Nome e Data de Nascimento (acesso sob liberação) devolve situacao_cadastral — https://getbyte.co/apis/cpf-por-nome-e-nascimento
 - CPF é dado pessoal: use só com base legal (LGPD) e não grave a resposta em log.
+
+## Validar o CPF antes de consultar
+
+A API não confere os dígitos verificadores antes da consulta. Um CPF digitado errado vai à base, volta como não encontrado e gasta uma consulta — fato publicado em https://getbyte.co/apis/consulta-cpf. Os exemplos em Python, Node.js e PHP já fazem a checagem (11 dígitos, sem sequência repetida, dois DVs no módulo 11) e param com uma mensagem em português, sem chamar o gateway. O `curl.sh` só lembra de validar o DV antes.
+
+```python
+def cpf_valido(cpf: str) -> bool:
+    digitos = "".join(c for c in cpf if c.isdigit())
+    if len(digitos) != 11 or digitos == digitos[0] * 11:
+        return False
+
+    def dv(base: str) -> str:
+        soma = sum(int(d) * p for d, p in zip(base, range(len(base) + 1, 1, -1)))
+        resto = soma % 11
+        return "0" if resto < 2 else str(11 - resto)
+
+    return dv(digitos[:9]) == digitos[9] and dv(digitos[:10]) == digitos[10]
+```
 
 ## Rodando os exemplos
 

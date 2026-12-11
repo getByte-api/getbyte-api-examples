@@ -11,13 +11,22 @@ import requests
 
 BASE_URL = "https://gateway.getbyte.co/api/v1"
 API_KEY = os.environ.get("GETBYTE_API_KEY")
-if not API_KEY:
-    sys.exit("Defina GETBYTE_API_KEY com a chave da sua conta. Crie a conta em https://getbyte.co/cadastro")
 
 # CPF de exemplo: informe um CPF pelo qual você tenha base legal para consultar.
 CPF = os.environ.get("CPF")
-if not CPF:
-    sys.exit("Defina a variável de ambiente CPF (ex.: CPF=<cpf_do_titular>).")
+
+
+def cpf_valido(cpf: str) -> bool:
+    digitos = "".join(c for c in cpf if c.isdigit())
+    if len(digitos) != 11 or digitos == digitos[0] * 11:
+        return False
+
+    def dv(base: str) -> str:
+        soma = sum(int(d) * p for d, p in zip(base, range(len(base) + 1, 1, -1)))
+        resto = soma % 11
+        return "0" if resto < 2 else str(11 - resto)
+
+    return dv(digitos[:9]) == digitos[9] and dv(digitos[:10]) == digitos[10]
 
 
 def consultar(corpo, tentativas=3):
@@ -58,6 +67,16 @@ def consultar(corpo, tentativas=3):
 
 
 if __name__ == "__main__":
+    if not API_KEY:
+        sys.exit("Defina GETBYTE_API_KEY com a chave da sua conta. Crie a conta em https://getbyte.co/cadastro")
+    if not CPF:
+        sys.exit("Defina a variável de ambiente CPF (ex.: CPF=<cpf_do_titular>).")
+    if not cpf_valido(CPF):
+        sys.exit(
+            "CPF inválido: os dígitos verificadores não conferem. "
+            "Corrija o número (11 dígitos, sem sequência repetida) antes de consultar. "
+            "A API não foi chamada."
+        )
     try:
         dados = consultar({"cpf": CPF})
     except (ValueError, RuntimeError, requests.RequestException) as erro:
