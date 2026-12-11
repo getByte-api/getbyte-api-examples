@@ -40,7 +40,7 @@ Dados cadastrais básicos de um CPF: nome, data de nascimento e idade.
 
 ## Armadilhas
 
-- Os dígitos verificadores **não** são conferidos antes da consulta: valide o DV do seu lado antes de gastar.
+- A API confere o dígito verificador e responde 400 para CPF com DV errado ou com todos os dígitos iguais. Validar do seu lado, antes do POST, evita a ida e volta e dá a mensagem certa ao usuário no formulário.
 - `data_nascimento` é texto dd/mm/aaaa e `idade` é texto com a unidade ("41 anos").
 - Não traz nome da mãe. Essa é outra API (veja https://getbyte.co/apis).
 - Situação cadastral na Receita: não vem nesta consulta; a API de CPF por Nome e Data de Nascimento (acesso sob liberação) devolve situacao_cadastral — https://getbyte.co/apis/cpf-por-nome-e-nascimento
@@ -48,7 +48,7 @@ Dados cadastrais básicos de um CPF: nome, data de nascimento e idade.
 
 ## Validar o CPF antes de consultar
 
-A API não confere os dígitos verificadores antes da consulta. Um CPF digitado errado vai à base, volta como não encontrado e gasta uma consulta — fato publicado em https://getbyte.co/apis/consulta-cpf. Os exemplos em Python, Node.js e PHP já fazem a checagem (11 dígitos, sem sequência repetida, dois DVs no módulo 11) e param com uma mensagem em português, sem chamar o gateway. O `curl.sh` só lembra de validar o DV antes.
+A API confere o dígito verificador e responde 400 para CPF com DV errado ou com todos os dígitos iguais. Validar do seu lado, antes do POST, evita a ida e volta e dá a mensagem certa ao usuário no formulário. Os exemplos em Python, Node.js e PHP já fazem a checagem (11 dígitos, sem sequência repetida, dois DVs no módulo 11) e param com uma mensagem em português, sem chamar o gateway. O `curl.sh` só lembra de validar o DV antes.
 
 ```python
 def cpf_valido(cpf: str) -> bool:
