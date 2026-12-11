@@ -8,16 +8,30 @@ declare(strict_types=1);
 const BASE_URL = 'https://gateway.getbyte.co/api/v1';
 
 $apiKey = getenv('GETBYTE_API_KEY');
-if (!$apiKey) {
-    fwrite(STDERR, "Defina GETBYTE_API_KEY com a chave da sua conta. Crie a conta em https://getbyte.co/cadastro\n");
-    exit(1);
-}
 
 // CPF de exemplo: informe um CPF pelo qual você tenha base legal para consultar.
 $cpf = getenv('CPF');
-if (!$cpf) {
-    fwrite(STDERR, "Defina a variável de ambiente CPF (ex.: CPF=<cpf_do_titular>).\n");
-    exit(1);
+
+function cpf_valido(string $cpf): bool
+{
+    $digitos = preg_replace('/\D/', '', $cpf) ?? '';
+    if (strlen($digitos) !== 11 || preg_match('/^(\d)\1{10}$/', $digitos) === 1) {
+        return false;
+    }
+
+    $dv = static function (string $base): string {
+        $soma = 0;
+        $peso = strlen($base) + 1;
+        for ($i = 0, $n = strlen($base); $i < $n; $i++) {
+            $soma += (int) $base[$i] * $peso;
+            $peso--;
+        }
+        $resto = $soma % 11;
+        return $resto < 2 ? '0' : (string) (11 - $resto);
+    };
+
+    return $dv(substr($digitos, 0, 9)) === $digitos[9]
+        && $dv(substr($digitos, 0, 10)) === $digitos[10];
 }
 
 function consultar(string $apiKey, array $corpo, int $tentativas = 3): ?array
@@ -80,12 +94,28 @@ function consultar(string $apiKey, array $corpo, int $tentativas = 3): ?array
     return null;
 }
 
-try {
-    $dados = consultar($apiKey, ['cpf' => $cpf]);
-    echo $dados === null
-        ? "Sem resultado (veja o comentário do 404/503).\n"
-        : json_encode($dados, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n";
-} catch (Throwable $erro) {
-    fwrite(STDERR, $erro->getMessage() . "\n");
-    exit(1);
+$script = $_SERVER['SCRIPT_FILENAME'] ?? '';
+if ($script !== '' && realpath($script) === realpath(__FILE__)) {
+    if (!$apiKey) {
+        fwrite(STDERR, "Defina GETBYTE_API_KEY com a chave da sua conta. Crie a conta em https://getbyte.co/cadastro\n");
+        exit(1);
+    }
+    if (!$cpf) {
+        fwrite(STDERR, "Defina a variável de ambiente CPF (ex.: CPF=<cpf_do_titular>).\n");
+        exit(1);
+    }
+    if (!cpf_valido($cpf)) {
+        fwrite(STDERR, "CPF inválido: os dígitos verificadores não conferem. Corrija o número (11 dígitos, sem sequência repetida) antes de consultar. A API não foi chamada.\n");
+        exit(1);
+    }
+
+    try {
+        $dados = consultar($apiKey, ['cpf' => $cpf]);
+        echo $dados === null
+            ? "Sem resultado (veja o comentário do 404/503).\n"
+            : json_encode($dados, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n";
+    } catch (Throwable $erro) {
+        fwrite(STDERR, $erro->getMessage() . "\n");
+        exit(1);
+    }
 }
