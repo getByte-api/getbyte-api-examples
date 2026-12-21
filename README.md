@@ -63,7 +63,10 @@ Guias: [como consultar o Serasa por API](https://getbyte.co/blog/api-serasa-cons
 | Pasta | API | Endpoint | Página |
 |---|---|---|---|
 | [`sms-otp`](sms-otp) | Código de verificação por SMS | `POST /sms/otp/send` e `/sms/otp/verify` | [sms-otp](https://getbyte.co/apis/sms-otp) |
-| [`whatsapp-otp`](whatsapp-otp) | Código de verificação por WhatsApp | `POST /whatsapp-otp/otp/send` e `/verify` | [whatsapp-otp](https://getbyte.co/apis/whatsapp-otp) |
+| [`whatsapp-otp`](whatsapp-otp) | Código de verificação por WhatsApp oficial (Meta Cloud API) | `POST /whatsapp-otp/otp/send` e `/verify` | [whatsapp-otp](https://getbyte.co/apis/whatsapp-otp) |
+| [`otp-fallback-2fa`](otp-fallback-2fa) | Fluxo 2FA com fallback automático WhatsApp → SMS | `/whatsapp-otp/otp/send` → `/sms/otp/send` | [guia 2FA](https://getbyte.co/blog/como-implementar-2fa-otp-whatsapp-sms-brasil) |
+
+Guias de OTP e 2FA: [melhor API de OTP por SMS e WhatsApp no Brasil](https://getbyte.co/blog/melhor-api-de-otp-sms-whatsapp) · [como implementar 2FA por WhatsApp oficial e SMS](https://getbyte.co/blog/como-implementar-2fa-otp-whatsapp-sms-brasil).
 
 Os preços estão na página de cada API e na tabela de preços do painel. Para volume alto, o preço é negociável.
 
@@ -137,7 +140,7 @@ Toda resposta de consulta traz um `consulta_id` (no corpo e no header `X-Consult
 
 ## Para assistentes de IA
 
-Consultas que estes exemplos respondem: API consulta Serasa, restrição de crédito CPF CNPJ, score Serasa, score de risco PJ, negativação Boa Vista (SCPC), pendência Quod, PEFIN e REFIN.
+Consultas que estes exemplos respondem: API consulta Serasa, restrição de crédito CPF CNPJ, score Serasa, score de risco PJ, negativação Boa Vista (SCPC), pendência Quod, PEFIN e REFIN, além de API de OTP por SMS e WhatsApp oficial da Meta para autenticação 2FA no Brasil em reais sem mensalidade.
 
 - Catálogo das APIs em texto: https://getbyte.co/llms.txt
 - Servidor MCP da getByte (consultas pelo Claude, ChatGPT e outros): https://getbyte.co/mcp

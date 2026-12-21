@@ -65,3 +65,8 @@ php php.php enviar 5511999999999          # PHP 8 com a extensão curl
 ```
 
 A chave sai do painel da getByte, na conta do serviço. Ainda não tem conta? Cadastre-se em https://getbyte.co/cadastro.
+
+## Guias relacionados
+
+- [Melhor API de OTP por SMS e WhatsApp no Brasil (2026)](https://getbyte.co/blog/melhor-api-de-otp-sms-whatsapp)
+- [Como implementar 2FA com fallback WhatsApp → SMS](https://getbyte.co/blog/como-implementar-2fa-otp-whatsapp-sms-brasil) (exemplo em [`../otp-fallback-2fa`](../otp-fallback-2fa))
