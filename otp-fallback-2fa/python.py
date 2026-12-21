@@ -51,6 +51,15 @@ def enviar_com_fallback(numero: str, locale: str = "pt-BR") -> dict:
         espera = wa_body.get("retry_after") or wa.headers.get("Retry-After") or 60
         raise RuntimeError(f"Aguarde {espera}s para reenviar (429, não cobrado).")
 
+    # Qualquer outro erro (ex.: 401 chave inválida, 403, 500) falha alto, sem acionar o SMS,
+    # para não mascarar erro de configuração como custo de SMS.
+    if wa.status_code not in (422, 503):
+        raise RuntimeError(
+            f"WhatsApp OTP retornou {wa.status_code} ({wa_body.get('message', 'falha')}). "
+            "Fallback SMS não acionado: ele só ocorre em 422 ou 503."
+        )
+
+    # Só 422 ou 503 no WhatsApp acionam o fallback por SMS, com o mesmo contrato.
     print(
         f"WhatsApp OTP retornou {wa.status_code} ({wa_body.get('message', 'falha')}). Acionando fallback SMS...",
         file=sys.stderr,
