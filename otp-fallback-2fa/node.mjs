@@ -43,7 +43,16 @@ async function enviarComFallback(number, locale = "pt-BR") {
     throw new Error(`Aguarde ${espera}s para reenviar (429, não cobrado).`);
   }
 
-  // Para 422 ou 503 no WhatsApp, aciona o fallback por SMS com o mesmo contrato.
+  // Qualquer outro erro (ex.: 401 chave inválida, 403, 500) falha alto, sem acionar o SMS,
+  // para não mascarar erro de configuração como custo de SMS.
+  if (wa.status !== 422 && wa.status !== 503) {
+    throw new Error(
+      `WhatsApp OTP retornou ${wa.status} (${wa.json.message ?? "falha"}). ` +
+        "Fallback SMS não acionado: ele só ocorre em 422 ou 503.",
+    );
+  }
+
+  // Só 422 ou 503 no WhatsApp acionam o fallback por SMS, com o mesmo contrato.
   console.warn(`WhatsApp OTP retornou ${wa.status} (${wa.json.message ?? "falha"}). Acionando fallback SMS...`);
   const sms = await chamar("/sms/otp/send", SMS_KEY, { number, locale });
   if (sms.ok) {
