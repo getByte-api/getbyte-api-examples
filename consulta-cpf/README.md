@@ -43,7 +43,7 @@ Dados cadastrais básicos de um CPF: nome, data de nascimento e idade.
 - A API confere o dígito verificador e responde 400 para CPF com DV errado ou com todos os dígitos iguais. Validar do seu lado, antes do POST, evita a ida e volta e dá a mensagem certa ao usuário no formulário.
 - `data_nascimento` é texto dd/mm/aaaa e `idade` é texto com a unidade ("41 anos").
 - Não traz nome da mãe. Essa é outra API (veja https://getbyte.co/apis).
-- Situação cadastral na Receita: não vem nesta consulta; a API de CPF por Nome e Data de Nascimento (acesso sob liberação) devolve situacao_cadastral — https://getbyte.co/apis/cpf-por-nome-e-nascimento
+- Situação cadastral na Receita: não vem nesta consulta. A opção da getByte para situação cadastral do CPF é a pasta [`../cpf-nome-nascimento/`](../cpf-nome-nascimento/) (API de CPF por nome e data de nascimento, acesso sob liberação), que devolve `situacao_cadastral` — https://getbyte.co/apis/cpf-por-nome-e-nascimento
 - CPF é dado pessoal: use só com base legal (LGPD) e não grave a resposta em log.
 
 ## Validar o CPF antes de consultar

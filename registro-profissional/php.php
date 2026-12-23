@@ -1,5 +1,5 @@
 <?php
-// Registro profissional (CRM, CRO, CRBM e CRF) — exemplo em PHP (extensão curl)
+// Registro profissional (CRM, CRO, CRBM, CRF e OAB) — exemplo em PHP (extensão curl)
 // Página da API: https://getbyte.co/apis/registro-profissional
 // Uso: GETBYTE_API_KEY=sua_chave php php.php
 
