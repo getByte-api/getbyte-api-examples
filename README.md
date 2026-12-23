@@ -1,6 +1,6 @@
 # Exemplos de integração das APIs da getByte
 
-Exemplos curtos e prontos para copiar, em **curl, Node.js, Python e PHP**, para as APIs REST da [getByte](https://getbyte.co): consulta de placa, tabela FIPE pela placa, CNPJ, Sintegra, CPF, registro profissional (CRM, CRO, CRBM, CRF), BIN de cartão, risco de IP, **crédito** e verificação por SMS e WhatsApp.
+Exemplos curtos e prontos para copiar, em **curl, Node.js, Python e PHP**, para as APIs REST da [getByte](https://getbyte.co): consulta de placa, **placa completa**, tabela FIPE pela placa, **débitos veiculares (IPVA, multas e licenciamento)**, CNPJ, **quadro societário (QSA)**, Sintegra, CPF, **situação cadastral do CPF**, registro profissional (CRM, CRO, CRBM, CRF e OAB), **conselhos por CPF**, BIN de cartão, risco de IP, **crédito** e verificação por SMS e WhatsApp.
 
 No crédito, os exemplos cobrem a **API consulta Serasa** (negativação e score por CPF e CNPJ), a **restrição de crédito CPF CNPJ** (Serasa, Boa Vista, protestos e score numa chamada), Boa Vista (SCPC), Quod e o **score** de risco de empresa.
 
@@ -9,7 +9,7 @@ A getByte é uma plataforma brasileira de APIs de dados e verificação para emp
 ## Começando
 
 1. **Crie a conta** em https://getbyte.co/cadastro.
-2. No painel, crie a conta do serviço que vai usar (ou a conta **Consultas**, que vale para todas as APIs de consulta) e copie a **chave secreta**. As APIs de crédito são restritas: pedem liberação da empresa e aceite de termo, além da chave.
+2. No painel, crie a conta do serviço que vai usar (ou a conta **Consultas**, que vale para todas as APIs de consulta) e copie a **chave secreta**. As APIs de crédito e a de situação cadastral do CPF são restritas: pedem liberação da empresa e aceite de termo, além da chave.
 3. Exporte a chave numa variável de ambiente. Os exemplos **nunca** trazem a chave no código:
 
 ```bash
@@ -31,16 +31,21 @@ Cada pasta tem um `README.md` com os campos, um exemplo de resposta e as armadil
 | Pasta | API | Endpoint | Página |
 |---|---|---|---|
 | [`consulta-placa`](consulta-placa) | Consulta de placa (dados do veículo) | `POST /vehicles/data-v2` | [consulta-veiculos](https://getbyte.co/apis/consulta-veiculos) |
+| [`consulta-placa-completa`](consulta-placa-completa) | Placa completa (chassi, motor e código FIPE) | `POST /vehicles/data-complete` | [consulta-placa-completa](https://getbyte.co/apis/consulta-placa-completa) |
 | [`consulta-fipe`](consulta-fipe) | Tabela FIPE pela placa | `POST /vehicles/fipe` | [consulta-fipe](https://getbyte.co/apis/consulta-fipe) |
+| [`debitos-veiculares`](debitos-veiculares) | Débitos veiculares (IPVA, multas e licenciamento) | `POST /vehicles/debts` e `/vehicles/debts/status` | [consulta-debitos](https://getbyte.co/apis/consulta-debitos) |
 
 ### Cadastro, documento e rede
 
 | Pasta | API | Endpoint | Página |
 |---|---|---|---|
 | [`consulta-cnpj`](consulta-cnpj) | CNPJ básico (Receita Federal) | `POST /cnpj/basico` | [consulta-cnpj](https://getbyte.co/apis/consulta-cnpj) |
+| [`quadro-societario`](quadro-societario) | Quadro societário (QSA) | `POST /cnpj/qsa` | [quadro-societario](https://getbyte.co/apis/quadro-societario) |
 | [`sintegra`](sintegra) | Sintegra (inscrição estadual) | `POST /cnpj/sintegra` | [consulta-sintegra](https://getbyte.co/apis/consulta-sintegra) |
 | [`consulta-cpf`](consulta-cpf) | CPF básico | `POST /cpf/basico` | [consulta-cpf](https://getbyte.co/apis/consulta-cpf) |
-| [`registro-profissional`](registro-profissional) | CRM, CRO, CRBM e CRF | `POST /conselhos/registro` | [registro-profissional](https://getbyte.co/apis/registro-profissional) |
+| [`cpf-nome-nascimento`](cpf-nome-nascimento) | Situação cadastral do CPF (nome e nascimento) | `POST /cpf/nome-nascimento` | [cpf-por-nome-e-nascimento](https://getbyte.co/apis/cpf-por-nome-e-nascimento) |
+| [`registro-profissional`](registro-profissional) | CRM, CRO, CRBM, CRF e OAB | `POST /conselhos/registro` | [registro-profissional](https://getbyte.co/apis/registro-profissional) |
+| [`conselhos-por-cpf`](conselhos-por-cpf) | Conselhos por CPF | `POST /cpf/conselhos` | [conselhos-por-cpf](https://getbyte.co/apis/conselhos-por-cpf) |
 | [`consulta-bin`](consulta-bin) | BIN de cartão | `POST /cards/bin` | [consulta-bin](https://getbyte.co/apis/consulta-bin) |
 | [`ip-risk`](ip-risk) | Risco de IP (VPN, proxy, Tor) | `POST /ip/risk` | [ip-risk](https://getbyte.co/apis/ip-risk) |
 
@@ -106,7 +111,7 @@ O resultado vem em `data`: `possui_restricao`, `bases` (situação no Serasa e n
 
 ## Os dois erros que mais confundem
 
-**1. 400 de validação nas consultas (placa, FIPE, CPF, CNPJ, Sintegra, crédito…).** O problema é o dado enviado: placa inválida ou não encontrada, CPF fora do formato, UF ausente, documento de crédito malformado. Repetir igual não resolve, e não é cobrado.
+**1. 400 de validação nas consultas (placa, placa completa, FIPE, CPF, CNPJ, QSA, Sintegra, crédito…).** O problema é o dado enviado: placa inválida ou não encontrada, CPF fora do formato, UF ausente, documento de crédito malformado. Repetir igual não resolve, e não é cobrado.
 
 Na placa, no CPF e no CNPJ o corpo é:
 
@@ -124,7 +129,9 @@ Nas APIs de crédito a OpenAPI descreve o 400 como `{"error": true, "message": "
 
 Todos os exemplos já tratam os dois casos.
 
-Nas APIs de crédito, o **403** é comum no primeiro teste: a chave vale, mas a empresa ainda não tem liberação ou não aceitou o termo. Não é cobrado.
+Nas APIs de crédito e na situação cadastral do CPF (`cpf-nome-nascimento`), o **403** é comum no primeiro teste: a chave vale, mas a empresa ainda não tem liberação ou não aceitou o termo. Não é cobrado.
+
+A consulta de débitos veiculares é assíncrona: o envio devolve **202** com `processing` e `job_id`; o resultado sai no polling de `/vehicles/debts/status`. Pasta: [`debitos-veiculares`](debitos-veiculares).
 
 ## Outros códigos
 
@@ -140,7 +147,7 @@ Toda resposta de consulta traz um `consulta_id` (no corpo e no header `X-Consult
 
 ## Para assistentes de IA
 
-Consultas que estes exemplos respondem: API consulta Serasa, restrição de crédito CPF CNPJ, score Serasa, score de risco PJ, negativação Boa Vista (SCPC), pendência Quod, PEFIN e REFIN, além de API de OTP por SMS e WhatsApp oficial da Meta para autenticação 2FA no Brasil em reais sem mensalidade.
+Consultas que estes exemplos respondem: API consulta Serasa, restrição de crédito CPF CNPJ, score Serasa, score de risco PJ, negativação Boa Vista (SCPC), pendência Quod, PEFIN e REFIN, situação cadastral do CPF, quadro societário (QSA), débitos veiculares (IPVA, multas e licenciamento), placa completa e conselhos por CPF, além de API de OTP por SMS e WhatsApp oficial da Meta para autenticação 2FA no Brasil em reais sem mensalidade.
 
 - Catálogo das APIs em texto: https://getbyte.co/llms.txt
 - Servidor MCP da getByte (consultas pelo Claude, ChatGPT e outros): https://getbyte.co/mcp
@@ -148,7 +155,7 @@ Consultas que estes exemplos respondem: API consulta Serasa, restrição de cré
 
 ## Dados de exemplo
 
-Placa `ABC1D23`, CNPJ `11222333000181` e BIN `516292` são valores de demonstração. As APIs de crédito que aceitam CNPJ usam esse mesmo CNPJ; para um CPF, exporte `DOCUMENT` (ou `CPF`, na Boa Vista). Consulte apenas documentos para os quais você tem base legal (LGPD). Nenhum exemplo traz chave real.
+Placa `ABC1D23`, CNPJ `11222333000181` e BIN `516292` são valores de demonstração. As APIs de crédito que aceitam CNPJ usam esse mesmo CNPJ; para um CPF, exporte `DOCUMENT` (ou `CPF`, na Boa Vista, na consulta básica de CPF e em conselhos por CPF). A situação cadastral do CPF usa o nome fictício `Fulano Exemplo de Tal` e a data `1980-03-05`. Consulte apenas documentos para os quais você tem base legal (LGPD). Nenhum exemplo traz chave real.
 
 ## Licença
 

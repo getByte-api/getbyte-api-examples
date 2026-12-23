@@ -1,4 +1,4 @@
-// Registro profissional (CRM, CRO, CRBM e CRF) — exemplo em Node.js 18+ (fetch nativo)
+// Registro profissional (CRM, CRO, CRBM, CRF e OAB) — exemplo em Node.js 18+ (fetch nativo)
 // Página da API: https://getbyte.co/apis/registro-profissional
 // Uso: GETBYTE_API_KEY=sua_chave node node.mjs
 

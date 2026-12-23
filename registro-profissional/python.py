@@ -1,4 +1,4 @@
-"""Registro profissional (CRM, CRO, CRBM e CRF) — exemplo em Python (requests).
+"""Registro profissional (CRM, CRO, CRBM, CRF e OAB) — exemplo em Python (requests).
 
 Página da API: https://getbyte.co/apis/registro-profissional
 Uso: pip install requests && GETBYTE_API_KEY=sua_chave python3 python.py

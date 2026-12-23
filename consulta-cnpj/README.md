@@ -54,7 +54,7 @@ Identidade cadastral de uma empresa na Receita Federal: razão social, situaçã
 ## Armadilhas
 
 - Os dígitos verificadores são conferidos antes de consultar: CNPJ errado volta 400 na hora, sem gastar.
-- A resposta não traz sócios, e-mail nem telefone. Para sócios, veja a API de Quadro Societário em https://getbyte.co/apis.
+- A resposta não traz sócios, e-mail nem telefone. Para sócios, veja a API de Quadro Societário em https://getbyte.co/apis/quadro-societario e os exemplos em [`../quadro-societario/`](../quadro-societario/).
 - `situacao` é texto já traduzido (`Ativa`, `Baixada`, `Inapta`, `Suspensa`, `Nula`).
 - Datas vêm em AAAA-MM-DD e campos sem valor vêm `null`.
 

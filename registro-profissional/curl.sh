@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Registro profissional (CRM, CRO, CRBM e CRF) — exemplo com curl
+# Registro profissional (CRM, CRO, CRBM, CRF e OAB) — exemplo com curl
 # Página da API: https://getbyte.co/apis/registro-profissional
 # Uso: GETBYTE_API_KEY=sua_chave ./curl.sh
 set -euo pipefail

@@ -1,18 +1,20 @@
-# Registro profissional (CRM, CRO, CRBM e CRF) — exemplos de integração
+# Registro profissional (CRM, CRO, CRBM, CRF e OAB) — exemplos de integração
 
-O registro de um profissional no conselho de classe — CRM (medicina), CRO (odontologia), CRBM (biomedicina) e CRF (farmácia): nome, situação e especialidades.
+O registro de um profissional no conselho de classe — CRM (medicina), CRO (odontologia), CRBM (biomedicina), CRF (farmácia) e OAB (advocacia): nome, situação e especialidades.
 
 - **Endpoint:** `POST https://gateway.getbyte.co/api/v1/conselhos/registro`
 - **Autenticação:** `Authorization: Bearer $GETBYTE_API_KEY`
 - **Página da API (preço, campos e perguntas frequentes):** https://getbyte.co/apis/registro-profissional
 
+Para saber em quais conselhos uma pessoa tem registro a partir do CPF: [`../conselhos-por-cpf/`](../conselhos-por-cpf/).
+
 ## Corpo da requisição (JSON)
 
 | campo | tipo | obrigatório | observação |
 |---|---|---|---|
-| `council` | string | sim | Conselho: `crm`, `cro`, `crbm` ou `crf`. |
+| `council` | string | sim | Conselho: `crm`, `cro`, `crbm`, `crf` ou `oab`. |
 | `number` | string | sim | Número do registro. |
-| `uf` | string | sim | Estado do conselho regional (ex.: PR). |
+| `uf` | string | sim | Estado do conselho regional (ex.: PR). Na OAB, a seccional. |
 | `city` | string | só no CRF | Cidade do registro. Obrigatória no CRF; ignorada nos outros conselhos. |
 
 ## Exemplo de resposta (dados fictícios)
@@ -36,6 +38,8 @@ O registro de um profissional no conselho de classe — CRM (medicina), CRO (odo
 }
 ```
 
+Na OAB a consulta devolve também a seccional em `organizacao`.
+
 ## Erros que importam
 
 | HTTP | O que significa | O que fazer |
@@ -51,8 +55,10 @@ O registro de um profissional no conselho de classe — CRM (medicina), CRO (odo
 ## Armadilhas
 
 - O conselho responde devagar: de 20 a 30 segundos. Configure o timeout em 55 segundos ou mais.
+- `council` aceita `crm`, `cro`, `crbm`, `crf` e `oab`.
 - No CRF, `city` é obrigatória, e com a cidade errada a resposta é 404, igual a registro inexistente.
 - Use `ativo` (booleano) para decidir; `situacao` é o texto do conselho.
+- Esta API recebe o número do registro. Para listar os conselhos de um CPF, use [`../conselhos-por-cpf/`](../conselhos-por-cpf/).
 
 ## Rodando os exemplos
 
